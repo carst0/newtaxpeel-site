@@ -1,0 +1,87 @@
+---
+import { getCollection, render } from "astro:content";
+import Base from "../../../layouts/Base.astro";
+import Breadcrumb from "../../../components/Breadcrumb.astro";
+import FaqList from "../../../components/FaqList.astro";
+import ReviewCta from "../../../components/ReviewCta.astro";
+import { faqsFor } from "../../../lib/content";
+import { breadcrumbLd, faqPageLd, organizationLd, webPageLd } from "../../../lib/jsonld";
+import { ORIGIN } from "../../../lib/site";
+
+export async function getStaticPaths() {
+  const states = await getCollection("states");
+  const counties = await getCollection("counties");
+  return states.map((state) => ({
+    params: { state: state.data.slug },
+    props: {
+      state,
+      counties: counties.filter((county) => county.data.state === state.data.slug),
+    },
+  }));
+}
+
+const { state, counties } = Astro.props;
+const { Content } = await render(state);
+const faqs = await faqsFor(`state:${state.data.slug}`);
+const path = `/appeal/${state.data.slug}`;
+const url = `${ORIGIN}${path}`;
+const jsonLd = [
+  organizationLd(),
+  webPageLd({
+    url,
+    name: state.data.title,
+    description: state.data.description,
+    about: `Commercial property tax appeal in ${state.data.name}`,
+  }),
+  breadcrumbLd([
+    { name: "Home", item: `${ORIGIN}/` },
+    { name: state.data.name, item: url },
+  ]),
+];
+if (faqs.length) jsonLd.push(faqPageLd(faqs));
+---
+
+<Base
+  title={state.data.title}
+  description={state.data.description}
+  path={path}
+  ogTitle={state.data.title}
+  ogDescription={state.data.description}
+  ogImage={`/og/state-${state.data.slug}.png`}
+  jsonLd={jsonLd}
+>
+  <article class="mx-auto max-w-[760px] px-6 py-16">
+    <Breadcrumb items={[{ href: "/", label: "Home" }, { label: state.data.name }]} />
+    <h1 class="mt-3 font-display text-[clamp(32px,5vw,46px)] font-semibold leading-[1.08]">{state.data.h1}</h1>
+    <p class="mt-3 font-mono text-[12px] text-ink-soft">Last checked: {state.data.lastChecked}</p>
+    <div class="tp-prose">
+      <Content />
+      <h2>County guides</h2>
+      {
+        counties.length ? (
+          <ul>
+            {counties
+              .sort((a, b) => a.data.countyName.localeCompare(b.data.countyName))
+              .map((county) => (
+                <li>
+                  <a href={`/appeal/${county.data.state}/${county.data.county}`}>{county.data.h1}</a>
+                  <span> — last checked {county.data.lastChecked}</span>
+                </li>
+              ))}
+          </ul>
+        ) : (
+          <p>No county guide is published for this state yet.</p>
+        )
+      }
+    </div>
+    {
+      faqs.length > 0 && (
+        <>
+          <h2 class="mt-12 font-display text-[clamp(26px,3vw,32px)] font-semibold">Frequently asked questions</h2>
+          <FaqList faqs={faqs} />
+        </>
+      )
+    }
+    <ReviewCta />
+  </article>
+</Base>

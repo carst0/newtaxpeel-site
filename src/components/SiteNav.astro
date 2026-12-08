@@ -1,0 +1,44 @@
+---
+import BrandMark from "./BrandMark.astro";
+
+interface Props {
+  landing?: boolean;
+}
+const { landing = false } = Astro.props;
+const linkCls = "text-sm font-medium text-on-deep-muted transition-colors hover:text-on-deep";
+const ctaCls =
+  "bg-redline px-4 py-3 text-sm font-semibold text-document transition-colors hover:bg-redline-dark";
+---
+
+<nav class="sticky top-0 z-50 border-b border-on-deep/15 bg-ledger-deep" aria-label="Primary">
+  <div class="mx-auto flex min-h-16 max-w-[1080px] flex-wrap items-center justify-between gap-x-4 gap-y-2 px-6 py-2">
+    <a href="/" aria-label="TaxPeel home" class="flex items-center gap-2.5 font-display text-[21px] font-semibold text-on-deep">
+      <BrandMark />
+      TaxPeel
+    </a>
+    <div class="flex flex-wrap items-center gap-x-5 gap-y-2">
+      {
+        landing ? (
+          <>
+            <a href="#how" class:list={["hidden md:block", linkCls]}>How it works</a>
+            <a href="#math" class:list={["hidden md:block", linkCls]}>The math</a>
+            <a href="#faq" class:list={["hidden md:block", linkCls]}>FAQ</a>
+          </>
+        ) : (
+          <>
+            <a href="/" class:list={["hidden md:block", linkCls]}>Home</a>
+            <a href="/blog" class:list={["hidden md:block", linkCls]}>Guides</a>
+          </>
+        )
+      }
+      <a href="https://app.taxpeel.co" class:list={["hidden sm:block", linkCls]} rel="noopener noreferrer">My Portal</a>
+      {
+        landing ? (
+          <a href="#contact" class={ctaCls}>Get a free review</a>
+        ) : (
+          <a href="/#contact" class={ctaCls}>Free review</a>
+        )
+      }
+    </div>
+  </div>
+</nav>

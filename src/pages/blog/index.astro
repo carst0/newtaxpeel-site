@@ -1,0 +1,49 @@
+---
+import { getCollection } from "astro:content";
+import Base from "../../layouts/Base.astro";
+import { breadcrumbLd, organizationLd } from "../../lib/jsonld";
+import { ORIGIN } from "../../lib/site";
+
+const posts = (await getCollection("posts")).sort((a, b) => b.data.published.localeCompare(a.data.published));
+const title = "Commercial Property Tax Appeal Guides | TaxPeel Blog";
+const description =
+  "Plain-English guides to appealing commercial property tax assessments: how appeals work, deadlines by state, contingency fees, and evidence by property type.";
+---
+
+<Base
+  title={title}
+  description={description}
+  path="/blog"
+  ogTitle="Commercial Property Tax Appeal Guides | TaxPeel"
+  ogDescription="How commercial property tax appeals work, deadlines, fees and evidence, from the TaxPeel team."
+  ogImage="/og/blog.png"
+  jsonLd={[
+    organizationLd(),
+    breadcrumbLd([
+      { name: "Home", item: `${ORIGIN}/` },
+      { name: "Blog", item: `${ORIGIN}/blog` },
+    ]),
+  ]}
+>
+  <div class="mx-auto max-w-[760px] px-6 py-16">
+    <h1 class="font-display text-[clamp(32px,5vw,48px)] font-semibold leading-[1.08]">
+      Commercial property tax appeal guides
+    </h1>
+    <p class="mt-4 max-w-[62ch] text-ink-soft">
+      Plain-English guides to appealing commercial property tax assessments: how appeals work, what a contingency fee
+      covers, and how Utah's deadlines run.
+    </p>
+    <ul class="mt-10 space-y-6">
+      {
+        posts.map((post) => (
+          <li class="border border-line bg-card px-6 py-5">
+            <h2 class="font-display text-[24px] font-semibold leading-snug">
+              <a href={`/blog/${post.id}`} class="hover:text-ledger">{post.data.h1}</a>
+            </h2>
+            <p class="mt-2 text-ink-soft">{post.data.description}</p>
+          </li>
+        ))
+      }
+    </ul>
+  </div>
+</Base>

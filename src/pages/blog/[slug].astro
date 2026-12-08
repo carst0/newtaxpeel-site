@@ -1,0 +1,72 @@
+---
+import { getCollection, render } from "astro:content";
+import Base from "../../layouts/Base.astro";
+import Breadcrumb from "../../components/Breadcrumb.astro";
+import FaqList from "../../components/FaqList.astro";
+import { faqsFor } from "../../lib/content";
+import { blogPostingLd, breadcrumbLd, faqPageLd, organizationLd } from "../../lib/jsonld";
+import { formatDate, ORIGIN } from "../../lib/site";
+
+export async function getStaticPaths() {
+  const posts = await getCollection("posts");
+  return posts.map((post) => ({
+    params: { slug: post.id },
+    props: { post },
+  }));
+}
+
+const { post } = Astro.props;
+const { Content } = await render(post);
+const faqs = await faqsFor(`post:${post.id}`);
+const path = `/blog/${post.id}`;
+const url = `${ORIGIN}${path}`;
+const jsonLd = [
+  organizationLd(),
+  blogPostingLd({
+    slug: post.id,
+    h1: post.data.h1,
+    description: post.data.description,
+    published: post.data.published,
+    modified: post.data.modified,
+    author: post.data.author,
+  }),
+  breadcrumbLd([
+    { name: "Home", item: `${ORIGIN}/` },
+    { name: "Blog", item: `${ORIGIN}/blog` },
+    { name: post.data.h1, item: url },
+  ]),
+];
+if (faqs.length) jsonLd.push(faqPageLd(faqs));
+---
+
+<Base
+  title={post.data.title}
+  description={post.data.description}
+  path={path}
+  ogTitle={post.data.h1}
+  ogDescription={post.data.description}
+  ogType="article"
+  ogImage={`/og/${post.id}.png`}
+  published={post.data.published}
+  modified={post.data.modified}
+  jsonLd={jsonLd}
+>
+  <article class="mx-auto max-w-[760px] px-6 py-16">
+    <Breadcrumb items={[{ href: "/", label: "Home" }, { href: "/blog", label: "Blog" }]} />
+    <h1 class="mt-3 font-display text-[clamp(32px,5vw,46px)] font-semibold leading-[1.08]">{post.data.h1}</h1>
+    <p class="mt-3 font-mono text-[12px] text-ink-soft">
+      By {post.data.author} · <time datetime={post.data.published}>{formatDate(post.data.published)}</time>
+    </p>
+    <div class="tp-prose mt-8">
+      <Content />
+    </div>
+    {
+      faqs.length > 0 && (
+        <>
+          <h2 class="mt-12 font-display text-[clamp(26px,3vw,32px)] font-semibold">Frequently asked questions</h2>
+          <FaqList faqs={faqs} />
+        </>
+      )
+    }
+  </article>
+</Base>

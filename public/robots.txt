@@ -1,0 +1,25 @@
+# robots.txt for https://taxpeel.co
+# AI search and answer crawlers are explicitly welcome.
+
+User-agent: GPTBot
+User-agent: OAI-SearchBot
+User-agent: ChatGPT-User
+User-agent: ClaudeBot
+User-agent: Claude-SearchBot
+User-agent: PerplexityBot
+User-agent: Google-Extended
+User-agent: Applebot-Extended
+User-agent: CCBot
+Allow: /
+Disallow: /portal
+Disallow: /login
+Disallow: /signup
+
+# Everyone else (Googlebot, Bingbot, and others)
+User-agent: *
+Allow: /
+Disallow: /portal
+Disallow: /login
+Disallow: /signup
+
+Sitemap: https://taxpeel.co/sitemap.xml

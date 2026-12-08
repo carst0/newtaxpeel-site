@@ -1,0 +1,13 @@
+---
+interface Props {
+  class?: string;
+  frame?: string;
+}
+const { class: className = "h-[30px] w-[30px]", frame = "#F4F3ED" } = Astro.props;
+---
+
+<svg viewBox="0 0 100 100" class={className} aria-hidden="true">
+  <rect x="10" y="10" width="80" height="80" fill="none" stroke={frame} stroke-width="7"></rect>
+  <line x1="26" y1="62" x2="74" y2="56" stroke="#C93B26" stroke-width="6" stroke-linecap="square"></line>
+  <path d="M 56 10 L 90 44 L 62 44 Q 56 44 56 38 Z" fill="#C93B26"></path>
+</svg>

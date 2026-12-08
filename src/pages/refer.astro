@@ -1,0 +1,53 @@
+---
+import Base from "../layouts/Base.astro";
+import { organizationLd } from "../lib/jsonld";
+
+const title = "Referral Program for Brokers, CPAs & Property Managers | TaxPeel";
+const description =
+  "Know a commercial owner who may be over-assessed? Make the introduction and TaxPeel handles the property tax appeal on contingency. No reduction, no fee.";
+---
+
+<Base
+  title={title}
+  description={description}
+  path="/refer"
+  ogTitle="You make the introduction. We take it from there. | TaxPeel Referrals"
+  ogDescription="Refer commercial property owners to TaxPeel for a contingency property tax appeal."
+  ogImage="/og/refer.png"
+  jsonLd={[organizationLd()]}
+>
+  <div class="bg-ledger-deep text-on-deep">
+    <div class="mx-auto max-w-[720px] px-6 py-20 md:py-28">
+      <span class="tp-eyebrow mb-3">Referrals</span>
+      <h1 class="font-display text-[clamp(32px,5vw,48px)] font-semibold leading-[1.08] tracking-[-0.01em]">
+        You make the introduction. We take it from there.
+      </h1>
+      <p class="mt-5 max-w-[54ch] text-lg text-on-deep-muted">
+        Know a commercial owner who may be over-assessed? Create an account, then tell us whether it's your property or
+        someone else's. We'll put it on the board as Referred.
+      </p>
+      <p class="mt-4 max-w-[54ch] text-on-deep-muted">
+        Accounts and the client portal live on the TaxPeel app. This page does not set a referral payout. [REFERRAL PAYOUT TERMS]
+      </p>
+      <div class="mt-10 flex flex-wrap gap-3.5">
+        <a
+          href="https://app.taxpeel.co/signup"
+          class="bg-redline px-7 py-3.5 text-[15px] font-semibold text-document transition-colors hover:bg-redline-dark"
+          rel="noopener noreferrer"
+        >
+          Sign up
+        </a>
+        <a
+          href="https://app.taxpeel.co/login"
+          class="border-[1.5px] border-on-deep/40 px-7 py-3.5 text-[15px] font-semibold text-on-deep transition-colors hover:border-on-deep"
+          rel="noopener noreferrer"
+        >
+          Sign in
+        </a>
+      </div>
+      <p class="mt-8 text-on-deep-muted">
+        Or email the introduction to <a class="text-on-deep underline" href="mailto:hello@taxpeel.co">hello@taxpeel.co</a>.
+      </p>
+    </div>
+  </div>
+</Base>

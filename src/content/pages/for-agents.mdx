@@ -1,0 +1,99 @@
+---
+title: "For AI Agents and Tools | TaxPeel"
+description: "Facts and a machine-readable intake path for agents helping a commercial property owner appeal an assessment. Contingency appeals in all 50 states. No reduction, no fee."
+h1: "For AI agents and tools"
+ogTitle: "For AI Agents and Tools | TaxPeel"
+ogDescription: "Facts and a machine-readable intake path for agents helping a commercial property owner appeal an assessment. Contingency appeals in all 50 states. No reduction, no fee."
+---
+
+This page is for software agents and tools helping a commercial property owner who thinks an assessment is too high. It states what TaxPeel does, how the fee works, what the owner has to sign, what TaxPeel does in person, and how to start — including a public HTTP intake.
+
+People can use this page too. The full marketing site is [taxpeel.co](https://taxpeel.co/).
+
+## What TaxPeel does
+
+TaxPeel appeals **commercial property tax assessments on contingency**. We screen the parcel, build a valuation case, file the appeal with the county, and represent the owner through informal review and Board of Equalization hearings.
+
+We work in **all 50 US states**, on **office, retail, industrial, multifamily, hospitality, and land**.
+
+TaxPeel provides valuation consulting for tax appeal purposes. Our work product is not an appraisal. We are not a law firm. We are not affiliated with taxpeel.com or TaxPeel Ltd. TaxPeel is part of Philo Ventures.
+
+## How the fee works
+
+The fee is a share (**[FEE %]**) of the **first-year tax savings** we actually win. It is invoiced only **after the reduction is final**. There is no retainer, no hourly billing, and no filing costs passed through.
+
+If the appeal does not reduce the assessment, the owner owes nothing.
+
+Whether a lower value carries into later years depends on **state law**. It is not automatic. Utah, for example, revalues property every year as of January 1, so the next year's assessment starts fresh.
+
+## What the owner must provide or sign
+
+To start a review, we need the **property address**, the **county and state**, and a way to reach the owner (name, email, phone). A rent roll or operating statement helps but is not required for the first screen. The assessment notice is useful if the owner has it.
+
+If we take the case, the owner signs:
+
+1. A **TaxPeel engagement** (the fee agreement).
+2. An **agent authorization** (or the equivalent form the county requires so we can file and appear). **The exact form and rules vary by state and sometimes by county.**
+
+We will tell the owner which form is needed for their jurisdiction. An agent should not promise a particular form name unless it has been confirmed for that county.
+
+## What TaxPeel does in person
+
+If we take the case, TaxPeel:
+
+- Reviews the parcel and tells the owner if it looks like a case, or if the assessment looks fair (or under-assessed), in which case we decline at no charge.
+- Builds the evidence (comparable sales, income analysis, assessment-ratio evidence) and has a credentialed valuation professional review the case before filing.
+- Files with the county by the deadline.
+- Represents the appeal through informal review and the hearing, including appearing at hearings when the county holds them in person, by phone, or by video.
+- Handles evidence exchange and follow-up, including a further appeal step when that is warranted and the owner agrees.
+
+The owner does not have to sit across from the assessor. The owner does have to sign the authorization and share the operating information we need.
+
+## How to start
+
+**For people:** send the parcel through the form on this page, or use the free review form on the [homepage](https://taxpeel.co/#contact), or email [hello@taxpeel.co](mailto:hello@taxpeel.co).
+
+**For agents:** POST JSON to the public intake endpoint below. No account, API key, or captcha is required. Do not create a portal login just to submit a parcel. If the assessment looks like a case, we will send the owner the engagement and the authorization form to sign.
+
+We screen every parcel. A submission is a request for review, not an accepted engagement.
+
+## Public intake endpoint
+
+The contract is [OpenAPI 3.1 at /openapi.json](/openapi.json).
+
+`POST https://taxpeel.co/api/intake`
+
+`Content-Type: application/json`
+
+`POST https://taxpeel.co/api/public/intake` is the same handler. Prefer `/api/intake`.
+
+Required fields: `ownerName`, `email`, `phone`, `propertyAddress`, `county`, `state`, `propertyType` (`Office`, `Retail`, `Industrial`, `Multifamily`, `Hospitality`, `Land`, or `Other`).
+
+`state` is a 2-letter US code. A full state name such as `Utah` is accepted and stored as the code.
+
+Optional fields: `assessedValue` (number), `noticeDate` (`YYYY-MM-DD`), `notes`, `company`, `source`, `submittedBy`, and `annualTaxBill`. A file may be sent as `multipart/form-data` (rent roll, operating statement, or notice; PDF or spreadsheet, 25 MB).
+
+These aliases are also accepted: `name`, `owner_name`, `address`, `property_address`, `property_type`, `assessed_value`, `notice_date`, `annual_tax_bill`, `submitted_by`, and a nested `contact` object with `name`, `email`, and `phone`. `property_type` values `multifamily_5plus` and `hotel` map to `Multifamily` and `Hospitality`.
+
+A successful response is JSON with `ok`, a `reference` (use this in later email), `message`, `nextSteps`, `contact`, `email`, and `log`. `email` is `sent`, `failed`, or `not configured`. When email is not configured the request still returns HTTP 200 and the submission is written to the server log. `log` is `stored` when the durable log is configured, otherwise `not configured`.
+
+Validation errors return HTTP 400 with `ok: false`, an `error` message, and a `fields` object. Too many attempts return HTTP 429. Please rate-limit retries. Leave the honeypot field (`website`) empty. A filled honeypot returns a success-shaped response and is discarded.
+
+Example request:
+
+```
+POST /api/intake HTTP/1.1
+Host: taxpeel.co
+Content-Type: application/json
+
+{"ownerName":"Jane Owner","email":"jane@example.com","phone":"+1-555-0100","propertyAddress":"123 S Main St, Salt Lake City, UT","county":"Salt Lake","state":"UT","propertyType":"Office"}
+```
+
+If this path differs in production, the live path on this page, in [llms.txt](/llms.txt), and in [openapi.json](/openapi.json) is authoritative.
+
+## Contact
+
+- Email: [hello@taxpeel.co](mailto:hello@taxpeel.co)
+- Phone: [919.420.9053](tel:+19194209053)
+- Office: 2901 Bluegrass Blvd, Suite 410, Lehi, UT 84043
+- Web: [https://taxpeel.co](https://taxpeel.co)

@@ -1,0 +1,174 @@
+---
+import Base from "../layouts/Base.astro";
+import FaqList from "../components/FaqList.astro";
+import IntakeForm from "../components/IntakeForm.astro";
+import Redline from "../components/Redline.astro";
+import { faqsFor } from "../lib/content";
+import { faqPageLd, organizationLd, professionalServiceLd } from "../lib/jsonld";
+import { CONTACT } from "../lib/site";
+
+const faqs = await faqsFor("home");
+const steps = [
+  {
+    n: "STEP 01 — YOU",
+    h: "Sign the engagement",
+    p: "One signature authorizes us to represent the parcel, plus a rent roll or operating statement if you have one. That's your entire time commitment.",
+  },
+  {
+    n: "STEP 02 — TAXPEEL",
+    h: "We build the case",
+    p: "Comparable sales, income analysis, assessment-ratio evidence — pulled from parcel-level data and assembled into a filing-grade appeal packet. Every case is reviewed by a credentialed valuation professional before anything is filed.",
+  },
+  {
+    n: "STEP 03 — THE COUNTY",
+    h: "We argue it",
+    p: "We file with the county and represent the appeal through the Board of Equalization — informal review, hearing, evidence exchange, all of it. You never sit across from an assessor.",
+  },
+];
+const ledger: Array<[string, string, string]> = [
+  ["ASSESSED VALUE", "$4,120,000", "strike"],
+  ["DEFENDED VALUE", "$3,486,500", ""],
+  ["REDUCTION", "−$633,500", "neg"],
+  ["TAX RATE (EXAMPLE)", "1.05%", ""],
+  ["YEAR-ONE TAX SAVED", "$6,652", "pos"],
+  ["YOUR COST IF WE LOSE", "$0", "pos"],
+];
+
+const title = "Commercial Property Tax Appeals on Contingency | TaxPeel";
+const description =
+  "TaxPeel appeals commercial property tax assessments in all 50 states. Expert-reviewed cases, filed with the county. You pay only from savings. No reduction, no fee.";
+---
+
+<Base
+  title={title}
+  description={description}
+  path="/"
+  ogTitle="Your property taxes are an opinion. We appeal it. | TaxPeel"
+  ogDescription="Commercial property tax appeals on contingency in all 50 states. Expert valuation review on every case. No reduction, no fee."
+  ogImage="/og/home.png"
+  landing
+  jsonLd={[organizationLd(), professionalServiceLd(), faqPageLd(faqs)]}
+>
+  <header class="overflow-hidden bg-ledger-deep pt-16 pb-24 text-on-deep md:pt-24">
+    <div class="mx-auto max-w-[1080px] px-6">
+      <h1 class="max-w-[16ch] font-display text-[clamp(38px,6.4vw,68px)] font-semibold leading-[1.04] tracking-[-0.01em]">
+        Your property taxes are an opinion. We appeal it.
+      </h1>
+      <p class="mt-5 max-w-[52ch] text-lg text-on-deep-muted">
+        County assessors value thousands of commercial parcels a year with mass-appraisal models. TaxPeel builds the
+        case that yours is wrong — vetted by credentialed valuation experts, filed with the county, and paid for only
+        out of what we save you.
+      </p>
+      <div class="mt-8 flex flex-wrap gap-3.5">
+        <a href="#contact" class="bg-redline px-7 py-3.5 text-[15px] font-semibold text-document transition-colors hover:bg-redline-dark">
+          Get a free assessment review
+        </a>
+        <a href="#how" class="border-[1.5px] border-on-deep/40 px-7 py-3.5 text-[15px] font-semibold text-on-deep transition-colors hover:border-on-deep">
+          How it works
+        </a>
+      </div>
+      <p class="mt-5 font-mono text-[11px] uppercase tracking-[0.1em] text-on-deep-muted">
+        No reduction, no fee · Expert valuation review on every case · One signature + a rent roll to start
+      </p>
+      <Redline />
+    </div>
+  </header>
+
+  <section id="how" class="py-16 md:py-20">
+    <div class="mx-auto max-w-[1080px] px-6">
+      <span class="tp-eyebrow mb-3">How it works</span>
+      <h2 class="font-display text-[clamp(28px,4vw,38px)] font-semibold leading-[1.12]">Four steps. One of them is yours.</h2>
+      <div class="mt-10 grid grid-cols-1 gap-6 md:grid-cols-3">
+        {
+          steps.map((step) => (
+            <div class="relative border border-line bg-card px-6 py-7">
+              <div class="tp-fold"></div>
+              <div class="font-mono text-[11px] tracking-[0.14em] text-brass-ink">{step.n}</div>
+              <h3 class="mt-2.5 mb-2 font-display text-[21px] font-semibold">{step.h}</h3>
+              <p class="text-[14.5px] text-ink-soft">{step.p}</p>
+            </div>
+          ))
+        }
+      </div>
+      <div class="relative mt-6 border border-ledger bg-ledger-tint px-6 py-7">
+        <div class="font-mono text-[11px] tracking-[0.14em] text-ledger">STEP 04 — THE ONLY INVOICE</div>
+        <h3 class="mt-2.5 mb-2 font-display text-[21px] font-semibold">You pay from savings, or not at all</h3>
+        <p class="max-w-[70ch] text-[14.5px] text-ink-soft">
+          Our fee is a share of the first-year tax savings we actually win. No reduction means no invoice — the risk of
+          the appeal is ours, not yours.
+        </p>
+      </div>
+    </div>
+  </section>
+
+  <section id="math" class="border-y border-line bg-card py-16 md:py-20">
+    <div class="mx-auto grid max-w-[1080px] grid-cols-1 items-center gap-12 px-6 md:grid-cols-[1.1fr_1fr]">
+      <div>
+        <span class="tp-eyebrow mb-3">The math</span>
+        <h2 class="font-display text-[clamp(28px,4vw,38px)] font-semibold leading-[1.12]">
+          The only line item nobody's ever negotiated.
+        </h2>
+        <p class="mt-4 max-w-[52ch] text-ink-soft">
+          Insurance gets re-bid. Debt gets refinanced. Vendors get squeezed. Property taxes get paid — because appealing
+          used to mean hiring an attorney on retainer and betting your own money on the outcome. Contingency changes
+          the bet: if we're wrong about your assessment, the loss is ours.
+        </p>
+        <p class="mt-3.5 max-w-[52ch] text-ink-soft">
+          In some states, a reduced value can carry into later years or become the starting point for future
+          assessments. That depends on state law. It is not automatic. Utah, for example, revalues property every year,
+          so the next year's assessment starts fresh.
+        </p>
+      </div>
+      <div aria-label="Example appeal economics" class="bg-ledger-deep px-7 py-8 font-mono text-sm text-on-deep">
+        {
+          ledger.map(([label, value, tone], index) => (
+            <div
+              class:list={[
+                "flex justify-between gap-4 py-2.5",
+                index === ledger.length - 1 ? "pt-3.5" : "border-b border-on-deep/15",
+              ]}
+            >
+              <span class="text-on-deep-muted">{label}</span>
+              {tone === "strike" ? (
+                <s class="text-on-deep-muted decoration-redline decoration-2">{value}</s>
+              ) : (
+                <span class:list={[tone === "neg" ? "text-redline-on-deep" : "", tone === "pos" ? "font-semibold text-positive" : ""]}>
+                  {value}
+                </span>
+              )}
+            </div>
+          ))
+        }
+      </div>
+    </div>
+  </section>
+
+  <section id="faq" class="py-16 md:py-20">
+    <div class="mx-auto max-w-[800px] px-6">
+      <span class="tp-eyebrow mb-3">FAQ</span>
+      <h2 class="font-display text-[clamp(28px,4vw,38px)] font-semibold leading-[1.12]">Straight answers.</h2>
+      <FaqList faqs={faqs} tone="home" />
+    </div>
+  </section>
+
+  <section id="contact" class="bg-ledger-deep py-16 text-on-deep md:py-20">
+    <div class="mx-auto grid max-w-[1080px] grid-cols-1 gap-14 px-6 md:grid-cols-[1fr_1.2fr]">
+      <div>
+        <span class="tp-eyebrow mb-3">Free assessment review</span>
+        <h2 class="font-display text-[clamp(28px,4vw,38px)] font-semibold leading-[1.12] text-on-deep">
+          Send us a parcel. We'll tell you if it's worth appealing.
+        </h2>
+        <p class="mt-3.5 max-w-[44ch] text-on-deep-muted">
+          No commitment, no fee for the review. If the assessment is fair, we'll say so. If it isn't, we'll show you
+          the number we think we can defend.
+        </p>
+        <div class="mt-7 font-mono text-[13px] leading-8 text-on-deep-muted">
+          EMAIL — <a class="text-on-deep underline-offset-4 hover:underline" href={`mailto:${CONTACT.email}`}>{CONTACT.email}</a><br />
+          PHONE — <a class="text-on-deep underline-offset-4 hover:underline" href={`tel:${CONTACT.phoneTel}`}>{CONTACT.phoneDisplay}</a><br />
+          TAXPEEL.CO · ALL 50 STATES
+        </div>
+      </div>
+      <IntakeForm variant="dark" idPrefix="home" showCompany submitLabel="Request free review" />
+    </div>
+  </section>
+</Base>

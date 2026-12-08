@@ -1,0 +1,321 @@
+@import "tailwindcss";
+@import "@fontsource/fraunces/latin-500.css";
+@import "@fontsource/fraunces/latin-600.css";
+@import "@fontsource/public-sans/latin-400.css";
+@import "@fontsource/public-sans/latin-500.css";
+@import "@fontsource/public-sans/latin-600.css";
+@import "@fontsource/public-sans/latin-700.css";
+@import "@fontsource/ibm-plex-mono/latin-400.css";
+@import "@fontsource/ibm-plex-mono/latin-500.css";
+@import "@fontsource/ibm-plex-mono/latin-600.css";
+
+/*
+ * TaxPeel public site.
+ * Ledger Deep #0F241B · Ledger Green #1C3A2E · Document #F4F3ED
+ * Redline #C93B26 · Stamp Brass #A9853C · Ink #161F1A
+ * Fraunces (display, 22px and up), Public Sans (UI), IBM Plex Mono (numbers).
+ * Fonts are self-hosted from @fontsource (latin woff2). Do not load Google Fonts.
+ */
+
+@theme inline {
+  --color-ledger-deep: var(--ledger-deep);
+  --color-ledger: var(--ledger);
+  --color-ledger-tint: var(--ledger-tint);
+  --color-document: var(--document);
+  --color-redline: var(--redline);
+  --color-redline-dark: var(--redline-dark);
+  --color-redline-on-deep: var(--redline-on-deep);
+  --color-brass: var(--brass);
+  --color-brass-ink: var(--brass-ink);
+  --color-ink: var(--ink);
+  --color-ink-soft: var(--ink-soft);
+  --color-line: var(--line);
+  --color-on-deep: var(--on-deep);
+  --color-on-deep-muted: var(--on-deep-muted);
+  --color-positive: var(--positive);
+  --color-card: var(--card);
+  --color-background: var(--document);
+  --color-foreground: var(--ink);
+  --font-display: "Fraunces", Georgia, serif;
+  --font-sans: "Public Sans", system-ui, sans-serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, monospace;
+}
+
+:root {
+  --radius: 0rem;
+  --ledger-deep: #0f241b;
+  --ledger: #1c3a2e;
+  --ledger-tint: #e7efe9;
+  --document: #f4f3ed;
+  --redline: #c93b26;
+  --redline-dark: #a33120;
+  --redline-on-deep: #e85d4c;
+  --brass: #a9853c;
+  --brass-ink: #6e5424;
+  --ink: #161f1a;
+  --ink-soft: #3e4a43;
+  --line: #ddd9cc;
+  --on-deep: #f4f3ed;
+  --on-deep-muted: #c5d0c8;
+  --positive: #b7e4c7;
+  --card: #fffcf7;
+}
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+  }
+
+  body {
+    background-color: var(--document);
+    color: var(--ink);
+    font-family: var(--font-sans);
+    line-height: 1.6;
+  }
+
+  ::selection {
+    background-color: var(--brass);
+    color: var(--document);
+  }
+
+  :focus-visible {
+    outline: 2.5px solid var(--brass);
+    outline-offset: 2px;
+  }
+}
+
+@utility tp-eyebrow {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--brass-ink);
+  display: block;
+}
+
+.bg-ledger-deep .tp-eyebrow {
+  color: var(--brass);
+}
+
+.skip {
+  position: absolute;
+  left: 1rem;
+  top: -4rem;
+  z-index: 80;
+  background: var(--document);
+  color: var(--ink);
+  padding: 0.6rem 0.9rem;
+  font-weight: 700;
+}
+
+.skip:focus {
+  top: 0.75rem;
+}
+
+.tp-fold {
+  position: absolute;
+  top: 0;
+  right: 0;
+  width: 0;
+  height: 0;
+  border-top: 22px solid var(--document);
+  border-left: 22px solid var(--ledger-tint);
+}
+
+.tp-strike {
+  position: absolute;
+  left: -3%;
+  top: 52%;
+  height: 3px;
+  background: var(--redline);
+  transform: rotate(-2deg);
+  width: 106%;
+}
+
+.tp-prose {
+  max-width: 70ch;
+}
+
+.tp-prose h2 {
+  margin-top: 2.2rem;
+  margin-bottom: 0.7rem;
+  font-family: var(--font-display);
+  font-size: clamp(26px, 3vw, 32px);
+  font-weight: 600;
+  line-height: 1.15;
+  color: var(--ink);
+}
+
+.tp-prose h3 {
+  margin-top: 1.6rem;
+  margin-bottom: 0.4rem;
+  font-family: var(--font-display);
+  font-size: 22px;
+  font-weight: 600;
+  color: var(--ink);
+}
+
+.tp-prose p,
+.tp-prose li {
+  color: var(--ink-soft);
+  font-size: 16.5px;
+}
+
+.tp-prose p {
+  margin: 0.85rem 0;
+}
+
+.tp-prose ul,
+.tp-prose ol {
+  margin: 0.75rem 0 1rem;
+  padding-left: 1.25rem;
+}
+
+.tp-prose ul {
+  list-style: disc;
+}
+
+.tp-prose ol {
+  list-style: decimal;
+}
+
+.tp-prose li + li {
+  margin-top: 0.35rem;
+}
+
+.tp-prose a {
+  font-weight: 600;
+  color: var(--ledger);
+  text-decoration: underline;
+  text-decoration-color: color-mix(in srgb, var(--brass) 70%, transparent);
+  text-underline-offset: 2px;
+}
+
+.tp-prose strong {
+  font-weight: 600;
+  color: var(--ink);
+}
+
+.tp-prose code,
+.tp-prose pre {
+  font-family: var(--font-mono);
+  font-size: 13px;
+}
+
+.tp-prose pre {
+  margin: 1rem 0;
+  overflow-x: auto;
+  border: 1px solid var(--line);
+  background: var(--card);
+  padding: 1rem 1.1rem;
+  white-space: pre-wrap;
+  color: var(--ink);
+}
+
+.tp-prose table {
+  width: 100%;
+  border-collapse: collapse;
+  font-variant-numeric: tabular-nums;
+  font-size: 15px;
+}
+
+.tp-prose th,
+.tp-prose td {
+  border-bottom: 1px solid var(--line);
+  padding: 0.55rem 0.7rem;
+  text-align: left;
+  vertical-align: top;
+}
+
+.tp-prose th {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--ink-soft);
+}
+
+.tp-prose blockquote {
+  margin: 1rem 0;
+  border-left: 3px solid var(--brass);
+  padding-left: 0.9rem;
+}
+
+.tp-field-label {
+  display: block;
+  margin-bottom: 0.375rem;
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+.tp-field {
+  width: 100%;
+  padding: 0.75rem 0.875rem;
+  font-family: var(--font-sans);
+  font-size: 16px;
+}
+
+.tp-field-dark {
+  background: color-mix(in srgb, var(--on-deep) 6%, transparent);
+  border: 1px solid color-mix(in srgb, var(--on-deep) 35%, transparent);
+  color: var(--on-deep);
+}
+
+.tp-field-dark::placeholder {
+  color: color-mix(in srgb, var(--on-deep-muted) 70%, transparent);
+}
+
+.tp-field-light {
+  background: var(--card);
+  border: 1px solid var(--line);
+  color: var(--ink);
+}
+
+.tp-field-light::placeholder {
+  color: color-mix(in srgb, var(--ink-soft) 70%, transparent);
+}
+
+.tp-honeypot {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+.tp-faq summary {
+  display: flex;
+  cursor: pointer;
+  list-style: none;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+}
+
+.tp-faq summary::-webkit-details-marker {
+  display: none;
+}
+
+.tp-faq .tp-minus {
+  display: none;
+}
+
+.tp-faq[open] .tp-plus {
+  display: none;
+}
+
+.tp-faq[open] .tp-minus {
+  display: inline;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+}

@@ -1,0 +1,37 @@
+---
+import { getEntry, render } from "astro:content";
+import Base from "../layouts/Base.astro";
+import IntakeForm from "../components/IntakeForm.astro";
+import { organizationLd } from "../lib/jsonld";
+
+const page = await getEntry("pages", "for-agents");
+if (!page) throw new Error("Missing src/content/pages/for-agents.mdx");
+const { Content } = await render(page);
+---
+
+<Base
+  title={page.data.title}
+  description={page.data.description}
+  path="/for-agents"
+  ogTitle={page.data.ogTitle ?? page.data.title}
+  ogDescription={page.data.ogDescription ?? page.data.description}
+  ogImage="/og/for-agents.png"
+  jsonLd={[organizationLd()]}
+>
+  <article class="mx-auto max-w-[760px] px-6 py-16">
+    <h1 class="font-display text-[clamp(32px,5vw,48px)] font-semibold leading-[1.08] tracking-[-0.01em]">
+      {page.data.h1}
+    </h1>
+    <div class="tp-prose">
+      <Content />
+    </div>
+    <h2 class="mt-12 font-display text-[clamp(26px,3vw,32px)] font-semibold leading-[1.15]">Submit a parcel</h2>
+    <IntakeForm
+      variant="light"
+      idPrefix="agent"
+      showFile
+      showNoticeDate
+      submitLabel="Submit for review"
+    />
+  </article>
+</Base>

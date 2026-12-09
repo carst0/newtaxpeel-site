@@ -58,11 +58,10 @@ export function lastmodByUrl() {
     const data = readFrontmatter(file);
     if (data.slug && data.lastChecked) map.set(`${ORIGIN}/appeal/${data.slug}`, data.lastChecked);
   }
-  for (const file of files("src/content/counties", ".mdx")) {
+  for (const file of files("src/content/legal", ".md")) {
     const data = readFrontmatter(file);
-    if (data.state && data.county && data.lastChecked) {
-      map.set(`${ORIGIN}/appeal/${data.state}/${data.county}`, data.lastChecked);
-    }
+    if (data.draft === "true") continue;
+    if (data.updated) map.set(`${ORIGIN}/${path.basename(file, ".md")}`, data.updated);
   }
   return map;
 }

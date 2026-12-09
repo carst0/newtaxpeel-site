@@ -149,8 +149,8 @@ const pages = [
   ["public/og/refer.png", "You make the introduction. We take it from there.", "Referrals"],
   ["public/og/for-agents.png", "For AI agents and tools", "TaxPeel"],
   ["public/og/blog.png", "Commercial property tax appeal guides", "Guides"],
-  ["public/og/privacy.png", "Privacy draft", "Draft for counsel"],
-  ["public/og/terms.png", "Terms draft", "Draft for counsel"],
+  ["public/og/privacy.png", "Privacy policy", "TaxPeel"],
+  ["public/og/terms.png", "Terms of use", "TaxPeel"],
   ["public/og/404.png", "Page not found", "TaxPeel"],
 ];
 
@@ -159,13 +159,12 @@ for (const name of posts) {
   const data = readFrontmatter(path.join("src/content/posts", name));
   pages.push([`public/og/${name.replace(/\.mdx$/, "")}.png`, data.h1 || name, "Guide"]);
 }
-for (const name of fs.readdirSync("src/content/states").filter((file) => file.endsWith(".mdx"))) {
-  const data = readFrontmatter(path.join("src/content/states", name));
-  pages.push([`public/og/state-${data.slug}.png`, data.h1 || data.name, data.name || "State"]);
-}
-for (const name of fs.readdirSync("src/content/counties").filter((file) => file.endsWith(".mdx"))) {
-  const data = readFrontmatter(path.join("src/content/counties", name));
-  pages.push([`public/og/county-${data.county}.png`, data.h1 || data.countyName, data.countyName || "County"]);
+const statesDir = "src/content/states";
+if (fs.existsSync(statesDir)) {
+  for (const name of fs.readdirSync(statesDir).filter((file) => file.endsWith(".mdx"))) {
+    const data = readFrontmatter(path.join(statesDir, name));
+    pages.push([`public/og/state-${data.slug}.png`, data.h1 || data.name, data.name || "State"]);
+  }
 }
 
 for (const [file, title, kicker] of pages) {

@@ -6,4 +6,4 @@ groups:
 order: 5
 ---
 
-Evidence of market value as of January 1: a recent appraisal, a recent arm's-length purchase, comparable sales, an income analysis based on your rent roll and operating statements, or evidence that similar properties are assessed at a lower level.
+Bring support for a different value: comparable sales, income and expenses, a recent purchase, or errors in the property record. The notice and the office that sent it say what they will accept. This page does not list a required exhibit.

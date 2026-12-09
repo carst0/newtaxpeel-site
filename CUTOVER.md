@@ -1,96 +1,32 @@
-# Cutover: taxpeel.co to this marketing site
+# Publishing this marketing site
 
-Do this only when Carston is ready to move the public site. Nothing in this repo changes DNS, and nothing here should be deployed on top of the existing app until the app has another hostname.
+This repository is a static marketing site. It does not include a client portal, and it does not link or redirect to another TaxPeel hostname. Nothing in this repo changes DNS.
 
-Today, taxpeel.co serves both the marketing pages and the client app (`/portal`, `/login`, `/signup`). This repository is only the marketing site. The app has to move first.
+Do not point taxpeel.co at this site until you have decided to do that yourself, in the DNS host, outside this repository.
 
-## 1. Give the app a hostname
+## 1. Preview on a hostname that is not taxpeel.co
 
-Put the existing TaxPeel app at **https://app.taxpeel.co**.
+Build `dist/` and deploy that folder. Cloudflare Pages works: build command `npm run build`, output directory `dist`, Node 22. Any other static host is fine. There is no Workers KV binding and no Resend key.
 
-- `/` on that host can be the signed-in home or a short sign-in page.
-- `/login`, `/signup`, and `/portal` (including `/portal/new` and the rest of the portal) must keep working there.
-- Use the app's existing TLS certificate setup, or issue a certificate that covers `app.taxpeel.co`.
-- Confirm a real login against `https://app.taxpeel.co` before any apex change.
-- `admin.taxpeel.co`, if it is still in use, stays where it is. This site does not serve it.
+The contact form needs a Google Apps Script web app first. The steps are in [apps-script/README.md](apps-script/README.md). After you deploy the script, set `PUBLIC_INTAKE_ENDPOINT` to the web app URL and rebuild. Until that variable is set, the page shows hello@taxpeel.co instead of the form.
 
-DNS for `app.taxpeel.co` can be added while `taxpeel.co` still points at the old server. That does not move the public site.
+Check the preview:
 
-This marketing site already links "My Portal", "Sign up", and "Sign in" to `https://app.taxpeel.co`, and `public/_redirects` sends:
+- The homepage returns 200 and shows one h1.
+- An unknown path returns 404.
+- `/portal`, `/login`, and `/signup` return 404. They must not redirect anywhere.
+- `/appeal/utah/salt-lake-county` returns 404.
+- `/llms.txt` and `/openapi.json` load.
+- Submit one test row only after the Apps Script is deployed, and confirm it lands on the Submissions tab with Status `New`.
 
-| From this site | To |
-|---|---|
-| `/portal` | `https://app.taxpeel.co/portal` |
-| `/portal/*` | `https://app.taxpeel.co/portal/:splat` |
-| `/login` | `https://app.taxpeel.co/login` |
-| `/signup` | `https://app.taxpeel.co/signup` |
+## 2. A custom domain is a separate decision
 
-Those redirects only matter once this site is what answers for taxpeel.co.
+Attaching taxpeel.co, or any other domain, is done in the host's dashboard. This file does not list DNS records and does not move any other property. `public/_headers` sends a basic `Strict-Transport-Security` policy without `includeSubDomains` and without `preload`.
 
-## 2. Preview this site on a hostname that is not taxpeel.co
+## 3. Search engines, after a domain is attached
 
-Deploy to Cloudflare Pages (see README). Use the `*.pages.dev` URL. Check:
+Submit `https://taxpeel.co/sitemap.xml` in Google Search Console and Bing Webmaster Tools. The sitemap includes the homepage, guides, state pages, `/for-agents`, `/refer`, `/privacy`, and `/terms`. It does not include a county URL.
 
-```bash
-curl -sI https://<project>.pages.dev/ | head -1          # 200
-curl -s https://<project>.pages.dev/ | grep -o '<h1[^>]*>[^<]*'
-curl -sI https://<project>.pages.dev/this-does-not-exist | head -1   # 404
-curl -s https://<project>.pages.dev/robots.txt | head -5
-curl -s https://<project>.pages.dev/llms.txt | head -5
-curl -s https://<project>.pages.dev/openapi.json | head -5
-```
+## 4. Rollback
 
-Submit one test parcel on the preview. The JSON response should include `"email": "not configured"` until Resend is set, and `"log": "stored"` once the KV binding is set.
-
-## 3. Point the apex at this site
-
-When `app.taxpeel.co` is already serving the app:
-
-1. In Cloudflare DNS for taxpeel.co, point the apex at the Pages project. Cloudflare's usual record is a proxied CNAME (or the Pages custom-domain flow, which writes it).
-2. Attach `taxpeel.co` as a custom domain on the Pages project.
-3. Attach `www.taxpeel.co` only so it can redirect. Do not serve the site on both hosts.
-
-### www to apex
-
-Add a Cloudflare Bulk Redirect (or a Redirect Rule), not an application route:
-
-- `http://taxpeel.co/*` → `https://taxpeel.co/${1}` 301
-- `http://www.taxpeel.co/*` → `https://taxpeel.co/${1}` 301
-- `https://www.taxpeel.co/*` → `https://taxpeel.co/${1}` 301
-
-Pages will often force HTTPS on its own. The rule still needs to collapse www onto the apex, because a second host is a duplicate site.
-
-Confirm:
-
-```bash
-curl -sI https://www.taxpeel.co/ | grep -i -E '^(HTTP|location)'
-# 301 to https://taxpeel.co/
-curl -sI http://taxpeel.co/ | grep -i -E '^(HTTP|location)'
-# 301 to https://taxpeel.co/
-curl -sI https://taxpeel.co/this-does-not-exist | head -1
-# 404
-curl -sI https://taxpeel.co/login | grep -i -E '^(HTTP|location)'
-# 301 to https://app.taxpeel.co/login
-```
-
-### HSTS
-
-`public/_headers` sends `Strict-Transport-Security: max-age=31536000` on the apex, without `includeSubDomains` and without `preload`. Add `includeSubDomains` only after `app.taxpeel.co` and `admin.taxpeel.co` are HTTPS-only. Do not submit the domain to the preload list until that is true.
-
-## 4. Search Console and Bing
-
-1. In Google Search Console, add a **domain** property for `taxpeel.co` (DNS verification), or keep the existing URL-prefix property for `https://taxpeel.co/` if it already verifies.
-2. Submit `https://taxpeel.co/sitemap.xml`.
-3. Use URL Inspection on `/`, the three blog posts, `/appeal/utah`, `/appeal/utah/salt-lake-county`, and `/for-agents`. Request indexing after the HTML you inspect contains the h1 and the JSON-LD.
-4. In Bing Webmaster Tools, import the site from Search Console or add it and submit the same sitemap.
-5. Privacy and terms are `noindex` and are not in the sitemap while `draft: true`. Do not ask Google to index them.
-
-The old app URLs `/login`, `/signup`, and `/portal` should drop out of the index because they 301 to another host and `robots.txt` also disallows them on this host. Do not list them in the sitemap.
-
-## 5. Email for intake
-
-Resend domain verification adds DNS records (SPF, DKIM). That is separate from moving the website, but it is still a DNS change, so do it deliberately. Until `RESEND_API_KEY` and `RESEND_FROM` are set on the Pages project, intake returns HTTP 200 with `"email": "not configured"`. Do not turn the apex on and then discover leads are only in the console. Set Resend, send a real test to hello@taxpeel.co, and confirm the KV key `intake:TP-...` exists before announcing the form.
-
-## 6. Rollback
-
-Point the apex DNS record back at the previous server. The app on `app.taxpeel.co` can stay. This repo does not store production leads anywhere except the Cloudflare KV namespace and the Resend emails, so a rollback does not delete those.
+Point the host back at the previous deployment. Form submissions live in the Google Sheet, not in this repository, so a rollback does not delete them.

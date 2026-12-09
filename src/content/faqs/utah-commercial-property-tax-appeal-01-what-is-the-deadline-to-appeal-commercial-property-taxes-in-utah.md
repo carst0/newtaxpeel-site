@@ -6,4 +6,4 @@ groups:
 order: 1
 ---
 
-The later of September 15 or 45 days after the county mails your valuation notice. File with the County Board of Equalization where the property is located.
+Use the date printed on your valuation notice, and confirm it with the office that sent the notice. This site does not publish a Utah filing deadline.

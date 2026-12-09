@@ -11,7 +11,7 @@ const posts = defineCollection({
     h1: z.string(),
     published: date,
     modified: date,
-    author: z.string().default("[AUTHOR NAME, CREDENTIAL]"),
+    author: z.string().default("Carston Bethers, TaxPeel co-founder"),
   }),
 });
 
@@ -29,20 +29,6 @@ const states = defineCollection({
   schema: z.object({
     name: z.string(),
     slug: z.string(),
-    title: z.string(),
-    description: z.string(),
-    h1: z.string(),
-    lastChecked: date,
-  }),
-});
-
-const counties = defineCollection({
-  loader: glob({ pattern: "**/*.mdx", base: "./src/content/counties" }),
-  schema: z.object({
-    state: z.string(),
-    stateName: z.string(),
-    county: z.string(),
-    countyName: z.string(),
     title: z.string(),
     description: z.string(),
     h1: z.string(),
@@ -72,4 +58,4 @@ const legal = defineCollection({
   }),
 });
 
-export const collections = { posts, faqs, states, counties, pages, legal };
+export const collections = { posts, faqs, states, pages, legal };

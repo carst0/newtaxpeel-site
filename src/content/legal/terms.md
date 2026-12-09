@@ -1,28 +1,30 @@
 ---
-title: "Terms Draft | TaxPeel"
-description: "Draft terms for the TaxPeel marketing site. Not a published agreement. Needs review by counsel."
-h1: "Terms draft"
-draft: true
-updated: "2026-12-08"
+title: "Terms of Use | TaxPeel"
+description: "Terms of use for the TaxPeel marketing site and its contact form."
+h1: "Terms of use"
+draft: false
+updated: "2026-12-09"
 ---
 
-This draft is not a contract, not an engagement, and not legal advice. Counsel needs to replace it before anyone relies on it. Submitting a parcel is a request for a review. TaxPeel does not file an appeal until the owner signs the engagement and whatever authorization that county requires.
+These terms cover use of the TaxPeel marketing site. They are not an engagement to appeal a property tax assessment, and they are not legal advice.
 
-## What the site is
+## The site
 
-TaxPeel appeals commercial property tax assessments on contingency in all 50 US states. The public fee description is a share ([FEE %]) of first-year tax savings, invoiced only after a reduction is final. [FEE %] is a placeholder. It is not a quoted rate. No reduction, no fee, is the model described on this site. The signed engagement, not this page, is the fee agreement.
+TaxPeel appeals commercial property tax assessments on contingency: you pay only if we win a reduction. This site does not state a fee percentage. The signed engagement, not this page, is the fee agreement.
 
-TaxPeel provides valuation consulting for tax appeal purposes. The work product is not an appraisal. TaxPeel is not a law firm. TaxPeel is not affiliated with taxpeel.com or TaxPeel Ltd. TaxPeel is part of Philo Ventures.
+Sending a property through the form, or by email, is a request for a review. TaxPeel does not file an appeal because a form was submitted.
 
-Pages about deadlines, forms, and hearings describe public sources as of the "last checked" date on that page. Lines marked [VERIFY] are not confirmed. County rules change. The notice for the parcel controls.
+TaxPeel provides valuation consulting for tax appeal purposes. That work product is not an appraisal. TaxPeel is not a law firm. TaxPeel is not affiliated with taxpeel.com or TaxPeel Ltd. TaxPeel is part of Philo Ventures.
 
-## Accounts
+There is no account and no client portal on this site.
 
-Sign-in and the client portal are on the TaxPeel app (app.taxpeel.co), not on this marketing site. This draft does not set terms for that app.
+## Information on the site
 
-## Governing law
+Guides on this site describe the appeal process in general. They do not restate a deadline, a form number, or a county rule. Use the date and the instructions on your own valuation notice, and confirm them with the office that sent the notice.
 
-Governing law, venue, limitation of liability, and warranty language are for counsel. They are intentionally not written here. [VERIFY]
+## Use of the site
+
+You may read the site and send a review request. Do not misuse the form, attempt to disrupt it, or send someone else's information without a reason to do so. We may change or remove pages. The site is provided as a marketing site, without a promise that it will be uninterrupted or free of mistakes.
 
 ## Contact
 

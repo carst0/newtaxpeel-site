@@ -1,100 +1,55 @@
 {
   "openapi": "3.1.0",
   "info": {
-    "title": "TaxPeel public intake",
-    "version": "1.0.0",
-    "description": "Submit a commercial parcel for a free assessment review. No account, API key, or captcha. A submission is a request for review, not an accepted engagement. The owner must still sign an engagement before TaxPeel files anything. Canonical path is POST /api/intake. POST /api/public/intake is the same handler.\n\nWhen RESEND_API_KEY is unset, a valid submission returns HTTP 200 with email set to \"not configured\" and the payload is written to the server log. When the INTAKE_LOG KV binding is set, log is \"stored\"."
+    "title": "TaxPeel assessment review form",
+    "version": "2.0.0",
+    "description": "Describes the JSON body the marketing-site form sends. TaxPeel does not host this endpoint on taxpeel.co. The browser posts text/plain JSON to a Google Apps Script web app. The URL is read at build time from PUBLIC_INTAKE_ENDPOINT and is not published in this file. The request uses mode no-cors, so the page cannot read the JSON response: a completed request is shown as received, and a network error asks the visitor to email hello@taxpeel.co. If PUBLIC_INTAKE_ENDPOINT is unset, the site does not render the form. File uploads are not accepted. A submission is a request for review, not an engagement. Rows are appended to a private Google Sheet."
   },
-  "servers": [{ "url": "https://taxpeel.co" }],
-  "paths": {
-    "/api/intake": {
-      "post": {
-        "operationId": "submitIntake",
-        "summary": "Request a commercial property tax assessment review",
-        "requestBody": {
-          "required": true,
-          "content": {
-            "application/json": {
-              "schema": { "$ref": "#/components/schemas/IntakeRequest" },
-              "example": {
-                "ownerName": "Jane Owner",
-                "email": "jane@example.com",
-                "phone": "+1-555-0100",
-                "propertyAddress": "123 S Main St, Salt Lake City, UT",
-                "county": "Salt Lake",
-                "state": "UT",
-                "propertyType": "Office"
-              }
-            },
-            "multipart/form-data": {
-              "schema": { "$ref": "#/components/schemas/IntakeRequest" }
-            },
-            "application/x-www-form-urlencoded": {
-              "schema": { "$ref": "#/components/schemas/IntakeRequest" }
-            }
-          }
-        },
-        "responses": {
-          "200": {
-            "description": "Accepted. email is \"sent\", \"failed\", or \"not configured\". log is \"stored\" or \"not configured\".",
-            "content": {
-              "application/json": {
-                "schema": { "$ref": "#/components/schemas/IntakeSuccess" }
-              },
-              "text/html": {
-                "schema": { "type": "string" }
-              }
-            }
-          },
-          "400": {
-            "description": "Validation failed.",
-            "content": {
-              "application/json": { "schema": { "$ref": "#/components/schemas/IntakeError" } }
-            }
-          },
-          "413": {
-            "description": "The file is over 25 MB.",
-            "content": {
-              "application/json": { "schema": { "$ref": "#/components/schemas/IntakeError" } }
-            }
-          },
-          "415": {
-            "description": "Send JSON, multipart form data, or URL-encoded form data.",
-            "content": {
-              "application/json": { "schema": { "$ref": "#/components/schemas/IntakeError" } }
-            }
-          },
-          "429": {
-            "description": "Too many attempts from this IP. Default limit is 8 per hour.",
-            "content": {
-              "application/json": { "schema": { "$ref": "#/components/schemas/IntakeError" } }
-            }
-          },
-          "502": {
-            "description": "Email was configured and both email and the durable log failed.",
-            "content": {
-              "application/json": { "schema": { "$ref": "#/components/schemas/IntakeError" } }
-            }
-          }
+  "servers": [
+    {
+      "url": "https://script.google.com/macros/s/{deployment}/exec",
+      "description": "The deployed Apps Script web app. {deployment} is not stored in this repository. Set the full URL as PUBLIC_INTAKE_ENDPOINT and rebuild.",
+      "variables": {
+        "deployment": {
+          "default": "DEPLOYMENT_ID",
+          "description": "Apps Script deployment id from Deploy > New deployment > Web app."
         }
       }
-    },
-    "/api/public/intake": {
+    }
+  ],
+  "paths": {
+    "/": {
       "post": {
-        "operationId": "submitIntakeAlias",
-        "summary": "Alias of POST /api/intake",
-        "description": "Same request and response as POST /api/intake. Prefer /api/intake.",
+        "operationId": "submitAssessmentReview",
+        "summary": "Send one assessment-review request",
+        "description": "POST to the Apps Script URL, not to taxpeel.co. Content-Type must be text/plain so the browser does not send a CORS preflight. application/x-www-form-urlencoded is also accepted by the script.",
         "requestBody": {
           "required": true,
           "content": {
-            "application/json": { "schema": { "$ref": "#/components/schemas/IntakeRequest" } }
+            "text/plain": {
+              "schema": { "$ref": "#/components/schemas/IntakeRequest" },
+              "example": {
+                "name": "Jane Owner",
+                "email": "jane@example.com",
+                "phone": "555-0100",
+                "company": "",
+                "propertyAddress": "123 Main St",
+                "state": "UT",
+                "propertyType": "Office",
+                "message": "",
+                "sourcePage": "/",
+                "website": ""
+              }
+            }
           }
         },
         "responses": {
           "200": {
-            "description": "Accepted.",
+            "description": "Apps Script web apps return HTTP 200. Read the JSON body. The marketing site cannot read this body from the browser.",
             "content": {
-              "application/json": { "schema": { "$ref": "#/components/schemas/IntakeSuccess" } }
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/IntakeResult" }
+              }
             }
           }
         }
@@ -105,60 +60,43 @@
     "schemas": {
       "IntakeRequest": {
         "type": "object",
-        "required": ["ownerName", "email", "phone", "propertyAddress", "county", "state", "propertyType"],
+        "additionalProperties": false,
+        "required": ["name", "email", "phone", "propertyAddress", "state", "propertyType"],
         "properties": {
-          "ownerName": { "type": "string", "maxLength": 120, "description": "Aliases: name, owner_name, contact.name" },
-          "email": { "type": "string", "format": "email", "description": "Alias: contact.email" },
-          "phone": { "type": "string", "maxLength": 80, "description": "Alias: contact.phone" },
-          "propertyAddress": { "type": "string", "maxLength": 500, "description": "Aliases: address, property_address" },
-          "county": { "type": "string", "maxLength": 80 },
-          "state": { "type": "string", "description": "2-letter US code. A full state name such as Utah is accepted and stored as the code." },
+          "name": { "type": "string", "maxLength": 120 },
+          "email": { "type": "string", "format": "email", "maxLength": 200 },
+          "phone": { "type": "string", "maxLength": 80 },
+          "company": { "type": "string", "maxLength": 160 },
+          "propertyAddress": { "type": "string", "maxLength": 500 },
+          "state": { "type": "string", "maxLength": 40, "description": "Two-letter code or the state name, stored as entered." },
           "propertyType": {
             "type": "string",
-            "enum": ["Office", "Retail", "Industrial", "Multifamily", "Hospitality", "Land", "Other"],
-            "description": "Alias: property_type. multifamily_5plus maps to Multifamily. hotel maps to Hospitality. Matching is case-insensitive."
+            "enum": ["Office", "Retail", "Industrial", "Multifamily", "Hospitality", "Land", "Other"]
           },
-          "assessedValue": { "type": ["number", "string", "null"], "description": "Alias: assessed_value. Currency symbols and commas are stripped." },
-          "noticeDate": { "type": ["string", "null"], "description": "Alias: notice_date. YYYY-MM-DD." },
-          "notes": { "type": "string", "maxLength": 4000 },
-          "company": { "type": "string", "maxLength": 160 },
-          "annualTaxBill": { "type": "string", "description": "Alias: annual_tax_bill. Stored as the submitter's figure, not a TaxPeel calculation." },
-          "submittedBy": { "type": "string", "description": "Alias: submitted_by. For example owner or agent_on_behalf." },
-          "source": { "type": "string", "description": "Where the request came from, such as web or the name of an assistant." },
-          "website": { "type": "string", "description": "Honeypot. Leave empty. A non-empty value is discarded and still returns a success-shaped body." },
-          "file": { "type": "string", "format": "binary", "description": "Optional PDF or spreadsheet (.pdf, .csv, .xls, .xlsx), 25 MB, multipart only." }
+          "message": { "type": "string", "maxLength": 4000 },
+          "sourcePage": { "type": "string", "maxLength": 200, "description": "Path on taxpeel.co that rendered the form." },
+          "website": { "type": "string", "description": "Honeypot. Leave empty. A non-empty value is not stored." }
         }
       },
-      "IntakeSuccess": {
-        "type": "object",
-        "required": ["ok", "reference", "message", "nextSteps", "contact", "email", "log"],
-        "properties": {
-          "ok": { "type": "boolean", "const": true },
-          "reference": { "type": "string", "examples": ["TP-2026-A1B2C3D4"] },
-          "message": { "type": "string" },
-          "nextSteps": { "type": "array", "items": { "type": "string" } },
-          "contact": {
+      "IntakeResult": {
+        "oneOf": [
+          {
             "type": "object",
+            "required": ["ok"],
             "properties": {
-              "email": { "type": "string" },
-              "phone": { "type": "string" }
+              "ok": { "type": "boolean", "const": true },
+              "ignored": { "type": "boolean", "description": "True when the honeypot was filled and no row was added." }
             }
           },
-          "email": { "type": "string", "enum": ["sent", "failed", "not configured"] },
-          "log": { "type": "string", "enum": ["stored", "not configured"] },
-          "fileStored": { "type": "boolean" }
-        }
-      },
-      "IntakeError": {
-        "type": "object",
-        "required": ["ok", "error"],
-        "properties": {
-          "ok": { "type": "boolean", "const": false },
-          "error": { "type": "string" },
-          "fields": { "type": "object", "additionalProperties": { "type": "string" } },
-          "email": { "type": "string" },
-          "log": { "type": "string" }
-        }
+          {
+            "type": "object",
+            "required": ["ok", "error"],
+            "properties": {
+              "ok": { "type": "boolean", "const": false },
+              "error": { "type": "string" }
+            }
+          }
+        ]
       }
     }
   }

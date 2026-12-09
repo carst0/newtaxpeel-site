@@ -1,18 +1,19 @@
 ---
 import Base from "../layouts/Base.astro";
 import { organizationLd } from "../lib/jsonld";
+import { CONTACT } from "../lib/site";
 
-const title = "Referral Program for Brokers, CPAs & Property Managers | TaxPeel";
+const title = "Refer a Commercial Property Owner | TaxPeel";
 const description =
-  "Know a commercial owner who may be over-assessed? Make the introduction and TaxPeel handles the property tax appeal on contingency. No reduction, no fee.";
+  "Know a commercial owner who may be over-assessed? Introduce them to TaxPeel. The appeal is contingency: they pay only if we win. This page does not set a referral payout.";
 ---
 
 <Base
   title={title}
   description={description}
   path="/refer"
-  ogTitle="You make the introduction. We take it from there. | TaxPeel Referrals"
-  ogDescription="Refer commercial property owners to TaxPeel for a contingency property tax appeal."
+  ogTitle="You make the introduction. We take it from there. | TaxPeel"
+  ogDescription="Introduce a commercial property owner to TaxPeel. Contingency appeal. No referral payout is offered on this page."
   ogImage="/og/refer.png"
   jsonLd={[organizationLd()]}
 >
@@ -23,31 +24,23 @@ const description =
         You make the introduction. We take it from there.
       </h1>
       <p class="mt-5 max-w-[54ch] text-lg text-on-deep-muted">
-        Know a commercial owner who may be over-assessed? Create an account, then tell us whether it's your property or
-        someone else's. We'll put it on the board as Referred.
+        Know a commercial owner who may be over-assessed? Send the introduction by email, or point them at the review
+        form. TaxPeel screens the parcel and, if we take it, appeals on contingency: they pay only if we win a reduction.
       </p>
       <p class="mt-4 max-w-[54ch] text-on-deep-muted">
-        Accounts and the client portal live on the TaxPeel app. This page does not set a referral payout. [REFERRAL PAYOUT TERMS]
+        This page does not offer a referral payout, a commission, or an account.
       </p>
       <div class="mt-10 flex flex-wrap gap-3.5">
-        <a
-          href="https://app.taxpeel.co/signup"
-          class="bg-redline px-7 py-3.5 text-[15px] font-semibold text-document transition-colors hover:bg-redline-dark"
-          rel="noopener noreferrer"
-        >
-          Sign up
+        <a href="/#contact" class="bg-redline px-7 py-3.5 text-[15px] font-semibold text-document transition-colors hover:bg-redline-dark">
+          Send a parcel
         </a>
         <a
-          href="https://app.taxpeel.co/login"
+          href={`mailto:${CONTACT.email}?subject=${encodeURIComponent("Introduction")}`}
           class="border-[1.5px] border-on-deep/40 px-7 py-3.5 text-[15px] font-semibold text-on-deep transition-colors hover:border-on-deep"
-          rel="noopener noreferrer"
         >
-          Sign in
+          Email an introduction
         </a>
       </div>
-      <p class="mt-8 text-on-deep-muted">
-        Or email the introduction to <a class="text-on-deep underline" href="mailto:hello@taxpeel.co">hello@taxpeel.co</a>.
-      </p>
     </div>
   </div>
 </Base>

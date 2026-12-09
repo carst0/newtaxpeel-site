@@ -6,4 +6,4 @@ groups:
 order: 2
 ---
 
-Counties must mail the Notice of Property Valuation and Tax Changes no later than July 22. The notice values the property as of January 1 of that year.
+The office that values the property mails the notice. This site does not publish a mailing date. The date that matters for a filing is the one printed on the notice you received.

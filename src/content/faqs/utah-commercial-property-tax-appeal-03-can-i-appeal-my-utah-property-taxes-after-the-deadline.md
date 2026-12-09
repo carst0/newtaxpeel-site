@@ -6,4 +6,4 @@ groups:
 order: 3
 ---
 
-Only in limited circumstances defined by statute and Tax Commission rule, such as a medical emergency or the death of the owner or an immediate family member. Late appeals are accepted no later than March 31 following the deadline.
+If the date on your notice has passed, ask the office that sent it whether a late filing is accepted. This site does not describe late-filing rules.

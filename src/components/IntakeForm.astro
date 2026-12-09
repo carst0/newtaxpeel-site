@@ -1,159 +1,255 @@
 ---
+import { CONTACT } from "../lib/site";
+
 interface Props {
   variant: "dark" | "light";
   idPrefix: string;
   showCompany?: boolean;
-  showFile?: boolean;
-  showNoticeDate?: boolean;
   submitLabel: string;
+  sourcePage: string;
 }
-const {
-  variant,
-  idPrefix,
-  showCompany = false,
-  showFile = false,
-  showNoticeDate = false,
-  submitLabel,
-} = Astro.props;
+
+const { variant, idPrefix, showCompany = false, submitLabel, sourcePage } = Astro.props;
 const dark = variant === "dark";
 const label = dark ? "tp-field-label text-on-deep-muted" : "tp-field-label text-ink-soft";
 const field = dark ? "tp-field tp-field-dark" : "tp-field tp-field-light";
 const types = ["Office", "Retail", "Industrial", "Multifamily", "Hospitality", "Land", "Other"];
 const id = (name: string) => `${idPrefix}-${name}`;
+
+function endpointFromEnv(): string {
+  const raw = String(import.meta.env.PUBLIC_INTAKE_ENDPOINT ?? "").trim();
+  if (!raw) return "";
+  try {
+    const url = new URL(raw);
+    return url.protocol === "https:" ? url.toString() : "";
+  } catch {
+    return "";
+  }
+}
+
+const endpoint = endpointFromEnv();
+const mailto = `mailto:${CONTACT.email}?subject=${encodeURIComponent("Assessment review")}`;
 ---
 
-<form
-  class:list={["grid grid-cols-1 gap-4 sm:grid-cols-2", dark ? "" : "mt-8 border border-line bg-card p-6"]}
-  method="post"
-  action="/api/intake"
-  enctype={showFile ? "multipart/form-data" : "application/x-www-form-urlencoded"}
-  data-intake
->
-  <div>
-    <label class={label} for={id("owner")}>Name *</label>
-    <input class={field} id={id("owner")} name="ownerName" required autocomplete="name" maxlength="120" />
-  </div>
-  {
-    showCompany ? (
+{
+  endpoint ? (
+    <form
+      class:list={["grid grid-cols-1 gap-4 sm:grid-cols-2", dark ? "" : "mt-8 border border-line bg-card p-6"]}
+      method="post"
+      action={endpoint}
+      data-intake
+      data-endpoint={endpoint}
+      data-email={CONTACT.email}
+    >
       <div>
-        <label class={label} for={id("company")}>Company</label>
-        <input class={field} id={id("company")} name="company" autocomplete="organization" maxlength="160" />
+        <label class={label} for={id("name")}>Name *</label>
+        <input class={field} id={id("name")} name="name" required autocomplete="name" maxlength="120" />
       </div>
-    ) : (
-      <div>
-        <label class={label} for={id("email")}>Email *</label>
-        <input class={field} id={id("email")} name="email" type="email" required autocomplete="email" maxlength="200" />
+      {
+        showCompany ? (
+          <div>
+            <label class={label} for={id("company")}>Company</label>
+            <input class={field} id={id("company")} name="company" autocomplete="organization" maxlength="160" />
+          </div>
+        ) : (
+          <div>
+            <label class={label} for={id("email")}>Email *</label>
+            <input class={field} id={id("email")} name="email" type="email" required autocomplete="email" maxlength="200" />
+          </div>
+        )
+      }
+      {
+        showCompany && (
+          <div>
+            <label class={label} for={id("email")}>Email *</label>
+            <input class={field} id={id("email")} name="email" type="email" required autocomplete="email" maxlength="200" />
+          </div>
+        )
+      }
+      <div class={showCompany ? "" : "sm:col-span-2"}>
+        <label class={label} for={id("phone")}>Phone *</label>
+        <input class={field} id={id("phone")} name="phone" type="tel" required autocomplete="tel" maxlength="80" />
       </div>
-    )
-  }
-  {
-    showCompany && (
-      <div>
-        <label class={label} for={id("email")}>Email *</label>
-        <input class={field} id={id("email")} name="email" type="email" required autocomplete="email" maxlength="200" />
-      </div>
-    )
-  }
-  <div>
-    <label class={label} for={id("phone")}>Phone *</label>
-    <input class={field} id={id("phone")} name="phone" type="tel" required autocomplete="tel" maxlength="80" />
-  </div>
-  <div class="sm:col-span-2">
-    <label class={label} for={id("address")}>Property address *</label>
-    <input
-      class={field}
-      id={id("address")}
-      name="propertyAddress"
-      required
-      autocomplete="street-address"
-      maxlength="500"
-      placeholder="123 S Main St, Salt Lake City — or a parcel number"
-    />
-  </div>
-  <div>
-    <label class={label} for={id("county")}>County *</label>
-    <input class={field} id={id("county")} name="county" required maxlength="80" autocomplete="off" />
-  </div>
-  <div>
-    <label class={label} for={id("state")}>State *</label>
-    <input
-      class:list={[field, "uppercase"]}
-      id={id("state")}
-      name="state"
-      required
-      maxlength="20"
-      autocomplete="address-level1"
-      placeholder="UT"
-      title="Two-letter US state code, or the full state name"
-    />
-  </div>
-  <div class={showNoticeDate ? "" : "sm:col-span-2"}>
-    <label class={label} for={id("type")}>Property type *</label>
-    <select class:list={[field, "appearance-none"]} id={id("type")} name="propertyType" required>
-      <option value="" disabled selected>Select…</option>
-      {types.map((type) => <option value={type} class="text-ink">{type}</option>)}
-    </select>
-  </div>
-  <div>
-    <label class={label} for={id("value")}>Current assessed value</label>
-    <input class={field} id={id("value")} name="assessedValue" inputmode="decimal" placeholder="$" />
-  </div>
-  {
-    showNoticeDate && (
-      <div>
-        <label class={label} for={id("notice")}>Notice date</label>
-        <input class={field} id={id("notice")} name="noticeDate" type="date" />
-      </div>
-    )
-  }
-  <div class="sm:col-span-2">
-    <label class={label} for={id("notes")}>{showCompany ? "Anything else" : "Notes"}</label>
-    <textarea
-      class:list={[field, "min-h-24 resize-y"]}
-      id={id("notes")}
-      name="notes"
-      maxlength="4000"
-      placeholder={showCompany ? "Recent purchase, vacancy, prior appeals — anything that helps." : ""}
-    ></textarea>
-  </div>
-  {
-    showFile && (
       <div class="sm:col-span-2">
-        <label class={label} for={id("file")}>
-          Rent roll, operating statement, or assessment notice (optional, PDF or spreadsheet, 25 MB)
-        </label>
+        <label class={label} for={id("address")}>Property address *</label>
         <input
           class={field}
-          id={id("file")}
-          name="file"
-          type="file"
-          accept=".pdf,.csv,.xls,.xlsx,application/pdf,text/csv"
+          id={id("address")}
+          name="propertyAddress"
+          required
+          autocomplete="street-address"
+          maxlength="500"
+          placeholder="Street address, city, or a parcel number"
         />
       </div>
-    )
-  }
-  <div class="tp-honeypot" aria-hidden="true">
-    <label for={id("website")}>Website</label>
-    <input id={id("website")} name="website" tabindex="-1" autocomplete="off" />
-  </div>
-  <div class="sm:col-span-2 border border-line bg-document px-4 py-3 text-sm text-ink" data-intake-status role="status" hidden></div>
-  <div
-    class:list={[
-      "border px-3.5 py-3 font-mono text-[13px] sm:col-span-2",
-      dark ? "border-redline-on-deep text-redline-on-deep" : "border-redline text-redline",
-    ]}
-    data-intake-error
-    role="alert"
-    hidden
-  >
-  </div>
-  <div class="sm:col-span-2">
-    <button
-      type="submit"
-      class="w-full cursor-pointer bg-redline px-7 py-3.5 font-sans text-[15px] font-semibold text-document transition-colors hover:bg-redline-dark disabled:opacity-60 sm:w-auto"
+      <div>
+        <label class={label} for={id("state")}>State *</label>
+        <input
+          class={field}
+          id={id("state")}
+          name="state"
+          required
+          maxlength="40"
+          autocomplete="address-level1"
+          placeholder="UT"
+        />
+      </div>
+      <div>
+        <label class={label} for={id("type")}>Property type *</label>
+        <select class:list={[field, "appearance-none"]} id={id("type")} name="propertyType" required>
+          <option value="" disabled selected>Select…</option>
+          {types.map((type) => <option value={type} class="text-ink">{type}</option>)}
+        </select>
+      </div>
+      <div class="sm:col-span-2">
+        <label class={label} for={id("message")}>Message</label>
+        <textarea
+          class:list={[field, "min-h-24 resize-y"]}
+          id={id("message")}
+          name="message"
+          maxlength="4000"
+          placeholder="Anything that would help a first look."
+        ></textarea>
+      </div>
+      <input type="hidden" name="sourcePage" value={sourcePage} />
+      <div class="tp-honeypot" aria-hidden="true">
+        <label for={id("website")}>Website</label>
+        <input id={id("website")} name="website" tabindex="-1" autocomplete="off" />
+      </div>
+      <div class="sm:col-span-2 border border-line bg-document px-4 py-3 text-sm text-ink" data-intake-status role="status" hidden></div>
+      <div
+        class:list={[
+          "border px-3.5 py-3 font-mono text-[13px] sm:col-span-2",
+          dark ? "border-redline-on-deep text-redline-on-deep" : "border-redline text-redline",
+        ]}
+        data-intake-error
+        role="alert"
+        hidden
+      >
+      </div>
+      <div class="sm:col-span-2">
+        <button
+          type="submit"
+          class="w-full cursor-pointer bg-redline px-7 py-3.5 font-sans text-[15px] font-semibold text-document transition-colors hover:bg-redline-dark disabled:opacity-60 sm:w-auto"
+        >
+          {submitLabel}
+        </button>
+      </div>
+    </form>
+  ) : (
+    <div
+      class:list={[
+        "border px-5 py-5 text-sm",
+        dark ? "border-on-deep/25 text-on-deep" : "mt-8 border-line bg-card text-ink",
+      ]}
+      role="status"
     >
-      {submitLabel}
-    </button>
-  </div>
-</form>
-<script is:inline src="/intake.js" defer></script>
+      <p class="font-semibold">The review form isn't connected on this copy of the site.</p>
+      <p class:list={["mt-2", dark ? "text-on-deep-muted" : "text-ink-soft"]}>
+        Email <a class="underline" href={mailto}>{CONTACT.email}</a> with your name, phone, property address, and state.
+        We'll reply from that inbox.
+      </p>
+    </div>
+  )
+}
+
+<script>
+  import {
+    rememberSubmission,
+    throttleDecision,
+    validateIntake,
+  } from "../../lib/intake-form.mjs";
+
+  const STORAGE_KEY = "taxpeel-intake-times";
+
+  function readTimes(): number[] {
+    try {
+      const parsed = JSON.parse(localStorage.getItem(STORAGE_KEY) || "[]");
+      return Array.isArray(parsed) ? parsed.filter((value) => typeof value === "number") : [];
+    } catch {
+      return [];
+    }
+  }
+
+  function show(node: HTMLElement | null, text: string) {
+    if (!node) return;
+    node.hidden = false;
+    node.textContent = text;
+  }
+
+  function hide(node: HTMLElement | null) {
+    if (!node) return;
+    node.hidden = true;
+    node.textContent = "";
+  }
+
+  function bind(form: HTMLFormElement) {
+    if (form.dataset.bound === "true") return;
+    form.dataset.bound = "true";
+    form.addEventListener("submit", async (event) => {
+      event.preventDefault();
+      const status = form.querySelector<HTMLElement>("[data-intake-status]");
+      const error = form.querySelector<HTMLElement>("[data-intake-error]");
+      const button = form.querySelector<HTMLButtonElement>("button[type=submit]");
+      const label = button?.textContent ?? "";
+      const email = form.dataset.email || "hello@taxpeel.co";
+      hide(status);
+      hide(error);
+
+      const data = new FormData(form);
+      const input: Record<string, string> = {};
+      data.forEach((value, key) => {
+        if (typeof value === "string") input[key] = value;
+      });
+      const checked = validateIntake(input);
+      if (checked.honeypot) {
+        form.reset();
+        show(status, "Thanks. We have your request.");
+        return;
+      }
+      if (!checked.ok || !checked.payload) {
+        const first = Object.values(checked.errors)[0] || "Check the form and try again.";
+        show(error, first);
+        return;
+      }
+
+      const now = Date.now();
+      const decision = throttleDecision(readTimes(), now);
+      if (!decision.allowed) {
+        show(error, `${decision.reason} You can also email ${email}.`);
+        return;
+      }
+
+      const endpoint = form.dataset.endpoint || "";
+      if (!endpoint) {
+        show(error, `The form isn't connected. Email ${email}.`);
+        return;
+      }
+
+      if (button) {
+        button.disabled = true;
+        button.textContent = "Sending…";
+      }
+      try {
+        await fetch(endpoint, {
+          method: "POST",
+          mode: "no-cors",
+          headers: { "Content-Type": "text/plain;charset=UTF-8" },
+          body: JSON.stringify(checked.payload),
+        });
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(rememberSubmission(decision.timestamps, now)));
+        form.reset();
+        show(status, `Thanks. We have your request and will review the parcel. If you don't hear back, email ${email}.`);
+      } catch {
+        show(error, `We couldn't send that from this browser. Email ${email} with the property address.`);
+      } finally {
+        if (button) {
+          button.disabled = false;
+          button.textContent = label;
+        }
+      }
+    });
+  }
+
+  document.querySelectorAll<HTMLFormElement>("form[data-intake]").forEach(bind);
+</script>

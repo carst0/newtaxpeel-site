@@ -26,12 +26,6 @@ const { Content } = await render(page);
       <Content />
     </div>
     <h2 class="mt-12 font-display text-[clamp(26px,3vw,32px)] font-semibold leading-[1.15]">Submit a parcel</h2>
-    <IntakeForm
-      variant="light"
-      idPrefix="agent"
-      showFile
-      showNoticeDate
-      submitLabel="Submit for review"
-    />
+    <IntakeForm variant="light" idPrefix="agent" showCompany submitLabel="Submit for review" sourcePage="/for-agents" />
   </article>
 </Base>

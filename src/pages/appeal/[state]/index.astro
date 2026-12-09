@@ -10,17 +10,13 @@ import { ORIGIN } from "../../../lib/site";
 
 export async function getStaticPaths() {
   const states = await getCollection("states");
-  const counties = await getCollection("counties");
   return states.map((state) => ({
     params: { state: state.data.slug },
-    props: {
-      state,
-      counties: counties.filter((county) => county.data.state === state.data.slug),
-    },
+    props: { state },
   }));
 }
 
-const { state, counties } = Astro.props;
+const { state } = Astro.props;
 const { Content } = await render(state);
 const faqs = await faqsFor(`state:${state.data.slug}`);
 const path = `/appeal/${state.data.slug}`;
@@ -53,26 +49,8 @@ if (faqs.length) jsonLd.push(faqPageLd(faqs));
   <article class="mx-auto max-w-[760px] px-6 py-16">
     <Breadcrumb items={[{ href: "/", label: "Home" }, { label: state.data.name }]} />
     <h1 class="mt-3 font-display text-[clamp(32px,5vw,46px)] font-semibold leading-[1.08]">{state.data.h1}</h1>
-    <p class="mt-3 font-mono text-[12px] text-ink-soft">Last checked: {state.data.lastChecked}</p>
     <div class="tp-prose">
       <Content />
-      <h2>County guides</h2>
-      {
-        counties.length ? (
-          <ul>
-            {counties
-              .sort((a, b) => a.data.countyName.localeCompare(b.data.countyName))
-              .map((county) => (
-                <li>
-                  <a href={`/appeal/${county.data.state}/${county.data.county}`}>{county.data.h1}</a>
-                  <span> — last checked {county.data.lastChecked}</span>
-                </li>
-              ))}
-          </ul>
-        ) : (
-          <p>No county guide is published for this state yet.</p>
-        )
-      }
     </div>
     {
       faqs.length > 0 && (

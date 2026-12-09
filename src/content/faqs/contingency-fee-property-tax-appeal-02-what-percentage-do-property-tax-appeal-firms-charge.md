@@ -5,4 +5,4 @@ groups:
 order: 2
 ---
 
-It varies by firm and property. Among commercial firms that publish pricing, posted contingency rates range from roughly 18% to 35% of tax savings. Some add minimum fees or charge more for appeals beyond the county level.
+It depends on the firm and the engagement. This site does not publish a percentage or a range. Ask what the fee applies to, how many years it covers, and whether you pay only if the appeal wins.

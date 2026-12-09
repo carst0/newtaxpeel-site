@@ -17,12 +17,8 @@ const { Content } = await render(page);
   jsonLd={[organizationLd()]}
 >
   <article class="mx-auto max-w-[760px] px-6 py-16">
-    <p class="border border-brass bg-card px-5 py-4 text-sm text-ink">
-      <span class="tp-eyebrow mb-2">Draft for counsel</span>
-      This is not a published privacy policy. Counsel has to review it before anyone relies on it.
-    </p>
-    <h1 class="mt-8 font-display text-[clamp(32px,5vw,46px)] font-semibold leading-[1.08]">{page.data.h1}</h1>
-    <p class="mt-3 font-mono text-[12px] text-ink-soft">Draft updated {page.data.updated}</p>
+    <h1 class="font-display text-[clamp(32px,5vw,46px)] font-semibold leading-[1.08]">{page.data.h1}</h1>
+    <p class="mt-3 font-mono text-[12px] text-ink-soft">Updated {page.data.updated}</p>
     <div class="tp-prose">
       <Content />
     </div>

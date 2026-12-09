@@ -1,6 +1,0 @@
-# Applied by Cloudflare Pages when this site is served.
-# The client app is not part of this marketing site.
-/portal https://app.taxpeel.co/portal 301
-/portal/* https://app.taxpeel.co/portal/:splat 301
-/login https://app.taxpeel.co/login 301
-/signup https://app.taxpeel.co/signup 301

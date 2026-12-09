@@ -11,15 +11,9 @@ User-agent: Google-Extended
 User-agent: Applebot-Extended
 User-agent: CCBot
 Allow: /
-Disallow: /portal
-Disallow: /login
-Disallow: /signup
 
 # Everyone else (Googlebot, Bingbot, and others)
 User-agent: *
 Allow: /
-Disallow: /portal
-Disallow: /login
-Disallow: /signup
 
 Sitemap: https://taxpeel.co/sitemap.xml

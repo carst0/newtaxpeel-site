@@ -55,7 +55,7 @@ export function professionalServiceLd(): Record<string, unknown> {
           "Commercial property tax assessment appeals on contingency. Every case is reviewed by a credentialed valuation professional before it is filed.",
         telephone: "+1-919-420-9053",
         email: "hello@taxpeel.co",
-        priceRange: "Contingency: share of first-year tax savings. No reduction, no fee.",
+        priceRange: "Contingency. You pay only if we win a reduction.",
         areaServed: { "@type": "Country", name: "United States" },
         parentOrganization: { "@id": ORG_ID },
       },
@@ -87,7 +87,7 @@ export function professionalServiceLd(): Record<string, unknown> {
         offers: {
           "@type": "Offer",
           description:
-            "Contingency fee: [FEE %] of first-year tax savings, invoiced only after the reduction is final. No retainer, no hourly billing, no filing costs passed through. Free assessment review.",
+            "Contingency: you pay only if we win a reduction. No retainer and no hourly billing. The signed engagement is the fee agreement. Free assessment review.",
           url: `${ORIGIN}/#contact`,
         },
       },

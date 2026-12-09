@@ -5,4 +5,4 @@ groups:
 order: 1
 ---
 
-It's a fee paid only if the appeal lowers your property taxes, calculated as a percentage of the tax savings. If the assessment isn't reduced, you owe nothing.
+It's a fee paid only if the appeal lowers your property taxes. If the assessment isn't reduced, you owe nothing. This site does not state a percentage.

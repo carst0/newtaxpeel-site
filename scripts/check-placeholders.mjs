@@ -1,66 +1,59 @@
 import fs from "node:fs";
 import path from "node:path";
-import { findAsset } from "./dist.mjs";
+import { htmlFiles } from "./dist.mjs";
 
 const errors = [];
 const fail = (message) => errors.push(message);
+const placeholder = /\[[A-Z][A-Z0-9 %,_-]{0,60}\]/;
 
-function text(pathname) {
-  const file = findAsset(pathname);
-  if (!file) {
-    fail(`missing built page ${pathname}`);
-    return "";
+function scanText(label, text) {
+  if (placeholder.test(text)) fail(`${label} still has a bracket placeholder`);
+  if (text.includes("app.taxpeel.co")) fail(`${label} still links the old app host`);
+  if (text.includes("/api/intake")) fail(`${label} still documents /api/intake`);
+}
+
+for (const file of htmlFiles()) {
+  scanText(path.relative("dist", file), fs.readFileSync(file, "utf8"));
+}
+
+for (const rel of ["dist/llms.txt", "dist/openapi.json", "dist/robots.txt"]) {
+  if (!fs.existsSync(rel)) fail(`missing ${rel}`);
+  else scanText(rel, fs.readFileSync(rel, "utf8"));
+}
+
+const roots = ["src", "README.md", "CUTOVER.md", "CONTRIBUTING.md", "public"];
+function walk(dir) {
+  if (!fs.existsSync(dir)) return;
+  const stat = fs.statSync(dir);
+  if (stat.isFile()) {
+    if (/\.(png|svg|woff2?)$/.test(dir)) return;
+    scanText(dir, fs.readFileSync(dir, "utf8"));
+    return;
   }
-  return fs.readFileSync(file, "utf8");
+  for (const name of fs.readdirSync(dir)) walk(path.join(dir, name));
 }
+for (const root of roots) walk(root);
 
-const posts = fs.readdirSync("src/content/posts").filter((name) => name.endsWith(".mdx"));
-for (const name of posts) {
-  const html = text(`/blog/${name.replace(/\.mdx$/, "")}`);
-  if (!html.includes("[AUTHOR NAME, CREDENTIAL]")) fail(`${name} is missing [AUTHOR NAME, CREDENTIAL]`);
-}
-
-const feePages = [
-  "/for-agents",
-  "/blog/contingency-fee-property-tax-appeal",
-  "/appeal/utah",
-  "/appeal/utah/salt-lake-county",
-  "/terms",
-  "/llms.txt",
-];
-for (const pathname of feePages) {
-  if (!text(pathname).includes("[FEE %]")) fail(`${pathname} is missing [FEE %]`);
-}
-if (!text("/blog/contingency-fee-property-tax-appeal").includes("[$ FEE AMOUNT]")) {
-  fail("contingency post is missing [$ FEE AMOUNT]");
-}
-
-for (const pathname of [
-  "/blog/utah-commercial-property-tax-appeal",
-  "/appeal/utah",
-  "/appeal/utah/salt-lake-county",
-]) {
-  if (!text(pathname).includes("[VERIFY]")) fail(`${pathname} is missing [VERIFY]`);
-}
-
-const llms = text("/llms.txt");
+const llms = fs.readFileSync("dist/llms.txt", "utf8");
 if (!llms.includes("https://taxpeel.co/openapi.json")) fail("llms.txt does not link the OpenAPI file");
-if (!llms.includes("POST https://taxpeel.co/api/intake")) fail("llms.txt does not document POST /api/intake");
+if (!llms.includes("PUBLIC_INTAKE_ENDPOINT")) fail("llms.txt does not describe PUBLIC_INTAKE_ENDPOINT");
+if (!llms.includes("hello@taxpeel.co")) fail("llms.txt does not give the public email");
+if (llms.includes("Salt Lake")) fail("llms.txt still names Salt Lake");
 
-const agents = text("/for-agents");
+const agentsFile = htmlFiles().find((file) => file.endsWith("for-agents.html"));
+const agents = fs.readFileSync(agentsFile, "utf8");
 if (!agents.includes("/openapi.json")) fail("/for-agents does not link /openapi.json");
-if (!agents.includes("/api/intake")) fail("/for-agents does not document /api/intake");
+if (!agents.includes("Google Sheet")) fail("/for-agents does not describe the Google Sheet intake");
 
-const spec = path.resolve("public/openapi.json");
-if (!fs.existsSync(spec)) fail("public/openapi.json is missing");
-else {
-  const openapi = JSON.parse(fs.readFileSync(spec, "utf8"));
-  if (!openapi.paths?.["/api/intake"]?.post) fail("openapi.json has no POST /api/intake");
-  if (openapi.openapi?.startsWith("3.") !== true) fail("openapi.json is not OpenAPI 3");
-}
+const openapi = JSON.parse(fs.readFileSync("public/openapi.json", "utf8"));
+if (openapi.openapi?.startsWith("3.") !== true) fail("openapi.json is not OpenAPI 3");
+if (openapi.paths?.["/api/intake"]) fail("openapi.json still publishes POST /api/intake");
+const described = JSON.stringify(openapi);
+if (!described.includes("text/plain")) fail("openapi.json does not describe the text/plain body");
+if (!described.includes("PUBLIC_INTAKE_ENDPOINT")) fail("openapi.json does not name PUBLIC_INTAKE_ENDPOINT");
 
 if (errors.length) {
-  console.error(errors.join("\n"));
+  console.error([...new Set(errors)].join("\n"));
   process.exit(1);
 }
 console.log("placeholder check ok");

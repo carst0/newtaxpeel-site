@@ -68,9 +68,10 @@ for (const file of htmlFiles()) {
     }
     if (typesOf(node).includes("BlogPosting")) {
       const name = node.author?.name;
-      if (name !== "[AUTHOR NAME, CREDENTIAL]") {
+      if (name !== "Carston Bethers, TaxPeel co-founder") {
         fail(`${pathname} BlogPosting author is ${JSON.stringify(name)}`);
       }
+      if (JSON.stringify(node).includes("[")) fail(`${pathname} JSON-LD still has a bracket placeholder`);
     }
     if (typesOf(node).includes("BreadcrumbList")) {
       const items = node.itemListElement ?? [];

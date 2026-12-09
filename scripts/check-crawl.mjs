@@ -34,13 +34,12 @@ try {
   if (missing.status !== 404) errors.push(`unknown URL returned ${missing.status}, expected 404`);
   else if (!/<h1[\s>]/i.test(missing.body)) errors.push("404 response has no h1");
 
-  const portal = await get("/portal");
-  if (portal.status !== 301 || portal.location !== "https://app.taxpeel.co/portal") {
-    errors.push(`/portal redirect was ${portal.status} ${portal.location}`);
-  }
-  const nested = await get("/portal/new");
-  if (nested.status !== 301 || nested.location !== "https://app.taxpeel.co/portal/new") {
-    errors.push(`/portal/new redirect was ${nested.status} ${nested.location}`);
+  for (const gone of ["/portal", "/portal/new", "/login", "/signup", "/appeal/utah/salt-lake-county"]) {
+    const result = await get(gone);
+    if (result.status !== 404) errors.push(`${gone} returned ${result.status}, expected 404`);
+    if (result.location && result.location.includes("app.taxpeel.co")) {
+      errors.push(`${gone} still redirects to the app`);
+    }
   }
 } finally {
   server.close();
@@ -50,4 +49,4 @@ if (errors.length) {
   console.error(errors.join("\n"));
   process.exit(1);
 }
-console.log(`crawl check ok (${locs.length} sitemap URLs, real 404, app redirects)`);
+console.log(`crawl check ok (${locs.length} sitemap URLs, real 404, portal and county URLs gone)`);
